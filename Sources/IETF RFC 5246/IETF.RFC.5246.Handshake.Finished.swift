@@ -1,0 +1,62 @@
+public import Binary
+public import IETF_RFC_8446
+
+extension IETF.RFC.`5246`.Handshake {
+    @frozen public struct Finished: Sendable, Hashable {
+        public let verifyData: [Byte]
+
+        public init(verifyData: [Byte]) throws(Error) {
+            guard verifyData.count == Self.verifyDataLength else {
+                throw .verifyDataLength(verifyData.count)
+            }
+            self.verifyData = verifyData
+        }
+
+        init(__unchecked: Void, verifyData: [Byte]) {
+            self.verifyData = verifyData
+        }
+    }
+}
+
+extension IETF.RFC.`5246`.Handshake.Finished {
+    public static let handshakeType: IETF.RFC.`8446`.Handshake.MessageType = .finished
+
+    public static let verifyDataLength = 12
+
+    public init(
+        sender: Sender,
+        masterSecret: IETF.RFC.`5246`.MasterSecret,
+        handshakeHash: [Byte],
+        prf: IETF.RFC.`5246`.PRF
+    ) {
+        self.init(
+            __unchecked: (),
+            verifyData: prf(
+                secret: masterSecret.bytes,
+                label: sender.label,
+                seed: handshakeHash,
+                count: Self.verifyDataLength
+            )
+        )
+    }
+
+    public var message: IETF.RFC.`8446`.Handshake.Message {
+        get throws(IETF.RFC.`8446`.Handshake.Message.Error) {
+            try IETF.RFC.`5246`.Handshake.message(Self.handshakeType, self)
+        }
+    }
+}
+
+extension IETF.RFC.`5246`.Handshake.Finished: Binary.Serializable {
+    public static func serialize<Buffer: RangeReplaceableCollection>(
+        _ finished: borrowing Self,
+        into buffer: inout Buffer
+    ) where Buffer.Element == Byte {
+        buffer.append(contentsOf: finished.verifyData)
+    }
+
+    public init<Bytes: Swift.Collection>(binary bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        try self.init(verifyData: Array(bytes))
+    }
+}
