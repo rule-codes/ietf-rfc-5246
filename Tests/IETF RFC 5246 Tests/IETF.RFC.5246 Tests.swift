@@ -61,7 +61,7 @@ extension `IETF.RFC.5246 Tests` {
     @Suite
     struct `SP 800-135 TLS 1.2 key derivation` {
         @Test(arguments: `IETF.RFC.5246 Tests`.sp800135.indices)
-        func `Master secret and key block match the ACVP vector`(index: Int) throws {
+        func `Session secret and key block match the ACVP vector`(index: Int) throws {
             let vector = `IETF.RFC.5246 Tests`.sp800135[index]
             let prf = vector.hash.prf
             let masterSecret = IETF.RFC.`5246`.MasterSecret(
@@ -111,7 +111,7 @@ extension `IETF.RFC.5246 Tests` {
         }
 
         @Test
-        func `A master secret must be 48 bytes`() {
+        func `A session secret must be 48 bytes`() {
             #expect(throws: IETF.RFC.`5246`.MasterSecret.Error.length(47)) {
                 try IETF.RFC.`5246`.MasterSecret(bytes: Array(repeating: Byte(0), count: 47))
             }
