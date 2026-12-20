@@ -3,6 +3,8 @@ import IETF_RFC_2104
 import IETF_RFC_8446
 import Testing
 
+import struct Cardinal.Cardinal
+
 @testable import IETF_RFC_5246
 
 enum `IETF.RFC.5246 Tests` {}
@@ -28,7 +30,7 @@ extension `IETF.RFC.5246 Tests` {
 
     struct SP800135Vector: Sendable {
         let hash: Hash
-        let keyBlockLength: Int
+        let keyBlockLength: Cardinal
         let preMasterSecret: String
         let clientHelloRandom: String
         let serverHelloRandom: String

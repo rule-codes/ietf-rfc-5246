@@ -1,5 +1,7 @@
 public import Binary
 
+internal import struct Cardinal.Cardinal
+
 extension IETF.RFC.`5246` {
     @frozen public struct KeyBlock: Sendable, Hashable {
         public let clientWriteMACKey: [Byte]
@@ -16,7 +18,8 @@ extension IETF.RFC.`5246` {
 
         init(_ bytes: [Byte], lengths: Lengths) {
             var index = 0
-            func next(_ count: Int) -> [Byte] {
+            func next(_ length: Cardinal) -> [Byte] {
+                let count = Int(clamping: length)
                 defer { index += count }
                 return Array(bytes[index..<index + count])
             }

@@ -1,3 +1,4 @@
+import struct Cardinal.Cardinal
 extension `IETF.RFC.5246 Tests` {
     static let sp800135: [SP800135Vector] = [
         SP800135Vector(

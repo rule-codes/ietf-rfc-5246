@@ -1,6 +1,8 @@
 public import Binary
 public import IETF_RFC_8446
 
+internal import struct Cardinal.Cardinal
+
 extension IETF.RFC.`5246`.Handshake {
     @frozen public struct Finished: Sendable, Hashable {
         public let verifyData: [Byte]
@@ -35,7 +37,7 @@ extension IETF.RFC.`5246`.Handshake.Finished {
                 secret: masterSecret.bytes,
                 label: sender.label,
                 seed: handshakeHash,
-                count: Self.verifyDataLength
+                count: Cardinal(UInt(Self.verifyDataLength))
             )
         )
     }

@@ -1,5 +1,7 @@
 public import Binary
 
+public import struct Cardinal.Cardinal
+
 extension IETF.RFC.`5246` {
     @frozen public struct MasterSecret: Sendable, Hashable {
         public let bytes: [Byte]
@@ -40,14 +42,14 @@ extension IETF.RFC.`5246`.MasterSecret {
     ) {
         self.init(
             __unchecked: (),
-            bytes: prf(secret: preMasterSecret, label: label, seed: seed, count: Self.count)
+            bytes: prf(secret: preMasterSecret, label: label, seed: seed, count: Cardinal(UInt(Self.count)))
         )
     }
 
     public func keyBlock(
         serverRandom: IETF.RFC.`5246`.Random,
         clientRandom: IETF.RFC.`5246`.Random,
-        count: Int,
+        count: Cardinal,
         prf: IETF.RFC.`5246`.PRF
     ) -> [Byte] {
         prf(secret: bytes, label: .keyExpansion, seed: serverRandom.bytes + clientRandom.bytes, count: count)
