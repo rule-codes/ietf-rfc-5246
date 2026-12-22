@@ -50,6 +50,7 @@ extension IETF.RFC.`5246`.Handshake.Finished {
 }
 
 extension IETF.RFC.`5246`.Handshake.Finished: Binary.Serializable {
+    @inlinable
     public static func serialize<Buffer: RangeReplaceableCollection>(
         _ finished: borrowing Self,
         into buffer: inout Buffer
@@ -57,6 +58,7 @@ extension IETF.RFC.`5246`.Handshake.Finished: Binary.Serializable {
         buffer.append(contentsOf: finished.verifyData)
     }
 
+    @inlinable
     public init<Bytes: Swift.Collection>(binary bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         try self.init(verifyData: Array(bytes))

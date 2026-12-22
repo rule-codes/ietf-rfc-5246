@@ -19,18 +19,32 @@ extension IETF.RFC.`5246`.PRF {
         seed: [Byte],
         count: Cardinal
     ) -> [Byte] {
-        expand(secret: secret, seed: label.bytes + seed, count: count)
+        expand(secret: secret, head: label.bytes, tail: seed, count: count)
     }
 
     public func expand(secret: [Byte], seed: [Byte], count: Cardinal) -> [Byte] {
+        expand(secret: secret, head: [], tail: seed, count: count)
+    }
+
+    private func expand(secret: [Byte], head: [Byte], tail: [Byte], count: Cardinal) -> [Byte] {
         let count = Int(clamping: count)
         var output: [Byte] = []
         output.reserveCapacity(count)
-        var a = seed
+        var message: [Byte] = []
+        message.reserveCapacity(Self.digestBound + head.count + tail.count)
+        message.append(contentsOf: head)
+        message.append(contentsOf: tail)
+        var a = hmac(secret, message)
+        message.insert(contentsOf: a, at: 0)
         while output.count < count {
+            output.append(contentsOf: hmac(secret, message).prefix(count - output.count))
+            guard output.count < count else { break }
+            let previous = a.count
             a = hmac(secret, a)
-            output.append(contentsOf: hmac(secret, a + seed))
+            message.replaceSubrange(0..<previous, with: a)
         }
-        return Array(output.prefix(count))
+        return output
     }
+
+    private static var digestBound: Int { 64 }
 }
