@@ -3,7 +3,7 @@ public import Binary
 public import struct Cardinal.Cardinal
 
 extension IETF.RFC.`5246` {
-    @frozen public struct MasterSecret: Sendable, Hashable {
+    @frozen public struct MasterSecret: Hashable {
         public let bytes: [Byte]
 
         public init(bytes: [Byte]) throws(Error) {

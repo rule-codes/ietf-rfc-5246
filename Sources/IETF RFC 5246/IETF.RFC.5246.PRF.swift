@@ -3,7 +3,7 @@ public import Binary
 public import struct Cardinal.Cardinal
 
 extension IETF.RFC.`5246` {
-    @frozen public struct PRF: Sendable {
+    @frozen public struct PRF {
         public let hmac: @Sendable (_ key: [Byte], _ message: [Byte]) -> [Byte]
 
         public init(hmac: @escaping @Sendable (_ key: [Byte], _ message: [Byte]) -> [Byte]) {

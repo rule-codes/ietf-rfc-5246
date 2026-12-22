@@ -1,5 +1,5 @@
 extension IETF.RFC.`5246`.Handshake.Finished {
-    @frozen public enum Sender: Sendable, Hashable {
+    @frozen public enum Sender: Hashable {
         case client
 
         case server

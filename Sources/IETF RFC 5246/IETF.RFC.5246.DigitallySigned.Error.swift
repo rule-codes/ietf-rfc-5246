@@ -1,5 +1,5 @@
 extension IETF.RFC.`5246`.DigitallySigned {
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
         case signatureTooLong(_ count: Int)
 
         case truncated
@@ -7,3 +7,5 @@ extension IETF.RFC.`5246`.DigitallySigned {
         case trailingData(_ remaining: Int)
     }
 }
+
+extension IETF.RFC.`5246`.DigitallySigned.Error: Swift.Hashable {}

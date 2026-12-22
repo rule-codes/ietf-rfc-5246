@@ -2,7 +2,7 @@ public import Binary
 public import IETF_RFC_8446
 
 extension IETF.RFC.`5246`.Handshake {
-    @frozen public struct CertificateRequest: Sendable, Hashable {
+    @frozen public struct CertificateRequest: Hashable {
         public let certificateTypes: [IETF.RFC.`5246`.ClientCertificateType]
 
         public let supportedSignatureAlgorithms: [IETF.RFC.`8446`.Extension.SignatureScheme]

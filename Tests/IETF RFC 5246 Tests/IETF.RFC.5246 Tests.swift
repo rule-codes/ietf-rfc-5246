@@ -128,6 +128,21 @@ extension `IETF.RFC.5246 Tests` {
     }
 
     @Suite
+    struct `PRF` {
+        @Test
+        func `The PRF of a label and seed expands their concatenation`() {
+            let prf = `IETF.RFC.5246 Tests`.Hash.sha256.prf
+            let secret = Array(repeating: Byte(7), count: 48)
+            let seed = Array(repeating: Byte(9), count: 32)
+            let label = IETF.RFC.`5246`.PRF.Label.clientFinished
+            #expect(
+                prf.expand(secret: secret, seed: label.bytes + seed, count: 100)
+                    == prf(secret: secret, label: label, seed: seed, count: 100)
+            )
+        }
+    }
+
+    @Suite
     struct `Finished` {
         @Test
         func `Verify data is the first 12 bytes of the PRF with the sender's label`() throws {
@@ -203,6 +218,10 @@ extension `IETF.RFC.5246 Tests` {
             #expect(throws: IETF.RFC.`5246`.Handshake.ServerHelloDone.Error.trailingData(1)) {
                 try IETF.RFC.`5246`.Handshake.ServerHelloDone(binary: [Byte(0)])
             }
+            #expect(try IETF.RFC.`5246`.Handshake.HelloRequest(binary: [Byte]()) == .init())
+            #expect(throws: IETF.RFC.`5246`.Handshake.HelloRequest.Error.trailingData(1)) {
+                try IETF.RFC.`5246`.Handshake.HelloRequest(binary: [Byte(0)])
+            }
         }
 
         @Test
@@ -212,6 +231,9 @@ extension `IETF.RFC.5246 Tests` {
             )
             #expect(certificate.bytes == `IETF.RFC.5246 Tests`.bytes("00000900000230010000013 0".filter { $0 != " " }))
             #expect(try IETF.RFC.`5246`.Handshake.Certificate(binary: certificate.bytes) == certificate)
+            let message = try certificate.message
+            #expect(message.type == .certificate)
+            #expect(message.body == certificate.bytes)
             #expect(try IETF.RFC.`5246`.Handshake.Certificate(certificates: []).bytes == `IETF.RFC.5246 Tests`.bytes("000000"))
         }
 
@@ -235,6 +257,12 @@ extension `IETF.RFC.5246 Tests` {
             )
             #expect(request.bytes == `IETF.RFC.5246 Tests`.bytes("01010004040104030004000230 00".filter { $0 != " " }))
             #expect(try IETF.RFC.`5246`.Handshake.CertificateRequest(binary: request.bytes) == request)
+            let message = try request.message
+            #expect(message.type == .certificateRequest)
+            #expect(message.body == request.bytes)
+            #expect(throws: IETF.RFC.`5246`.Handshake.CertificateRequest.Error.truncated) {
+                try IETF.RFC.`5246`.Handshake.CertificateRequest(binary: Array(request.bytes.dropLast()))
+            }
         }
 
         @Test

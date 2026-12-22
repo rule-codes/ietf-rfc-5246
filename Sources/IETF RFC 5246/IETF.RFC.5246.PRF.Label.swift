@@ -1,7 +1,7 @@
 public import Binary
 
 extension IETF.RFC.`5246`.PRF {
-    @frozen public struct Label: Sendable, Hashable {
+    @frozen public struct Label: Hashable {
         public let bytes: [Byte]
 
         public init(_ text: String) {

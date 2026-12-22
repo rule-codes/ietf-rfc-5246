@@ -1,7 +1,7 @@
 public import Binary
 
 extension IETF.RFC.`5246` {
-    @frozen public struct ClientCertificateType: RawRepresentable, Sendable, Hashable {
+    @frozen public struct ClientCertificateType: RawRepresentable, Hashable {
         public let rawValue: Byte
 
         public init(rawValue: Byte) {

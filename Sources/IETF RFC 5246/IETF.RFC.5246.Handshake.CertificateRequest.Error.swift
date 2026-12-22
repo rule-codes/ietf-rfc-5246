@@ -1,5 +1,5 @@
 extension IETF.RFC.`5246`.Handshake.CertificateRequest {
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
         case certificateTypesCount(_ count: Int)
 
         case signatureAlgorithmsCount(_ count: Int)
@@ -22,3 +22,5 @@ extension IETF.RFC.`5246`.Handshake.CertificateRequest.Error {
         }
     }
 }
+
+extension IETF.RFC.`5246`.Handshake.CertificateRequest.Error: Swift.Hashable {}

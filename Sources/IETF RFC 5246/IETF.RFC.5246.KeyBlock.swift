@@ -3,7 +3,7 @@ public import Binary
 internal import struct Cardinal.Cardinal
 
 extension IETF.RFC.`5246` {
-    @frozen public struct KeyBlock: Sendable, Hashable {
+    @frozen public struct KeyBlock: Hashable {
         public let clientWriteMACKey: [Byte]
 
         public let serverWriteMACKey: [Byte]

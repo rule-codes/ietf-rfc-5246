@@ -2,7 +2,7 @@ public import Binary
 public import IETF_RFC_8446
 
 extension IETF.RFC.`5246` {
-    @frozen public struct DigitallySigned: Sendable, Hashable {
+    @frozen public struct DigitallySigned: Hashable {
         public let algorithm: IETF.RFC.`8446`.Extension.SignatureScheme
 
         public let signature: [Byte]

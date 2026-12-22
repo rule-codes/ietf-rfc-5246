@@ -1,7 +1,7 @@
 public import struct Cardinal.Cardinal
 
 extension IETF.RFC.`5246`.KeyBlock {
-    @frozen public struct Lengths: Sendable, Hashable {
+    @frozen public struct Lengths: Hashable {
         public let macKey: Cardinal
 
         public let key: Cardinal

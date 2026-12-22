@@ -4,7 +4,7 @@ public import IETF_RFC_8446
 internal import struct Cardinal.Cardinal
 
 extension IETF.RFC.`5246`.Handshake {
-    @frozen public struct Finished: Sendable, Hashable {
+    @frozen public struct Finished: Hashable {
         public let verifyData: [Byte]
 
         public init(verifyData: [Byte]) throws(Error) {

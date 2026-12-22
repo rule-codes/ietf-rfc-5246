@@ -1,7 +1,7 @@
 public import Binary
 
 extension IETF.RFC.`5246` {
-    @frozen public struct Random: Sendable, Hashable {
+    @frozen public struct Random: Hashable {
         public let bytes: [Byte]
 
         public init(_ bytes: [Byte]) throws(Error) {

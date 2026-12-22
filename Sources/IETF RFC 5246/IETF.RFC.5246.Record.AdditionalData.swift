@@ -2,7 +2,7 @@ public import Binary
 public import IETF_RFC_8446
 
 extension IETF.RFC.`5246`.Record {
-    @frozen public struct AdditionalData: Sendable, Hashable {
+    @frozen public struct AdditionalData: Hashable {
         public let sequenceNumber: UInt64
 
         public let header: [Byte]
