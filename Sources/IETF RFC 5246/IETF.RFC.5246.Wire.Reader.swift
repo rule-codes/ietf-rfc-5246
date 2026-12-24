@@ -34,7 +34,7 @@ extension IETF.RFC.`5246`.Wire.Reader {
     mutating func uint24() throws(IETF.RFC.`5246`.Wire.Error) -> Int {
         var reader = IETF.RFC.`8446`.Wire.Reader(try take(3))
         do throws(IETF.RFC.`8446`.Wire.Error) {
-            return try reader.uint24()
+            return Int(try reader.uint24())
         } catch {
             throw .truncated
         }
