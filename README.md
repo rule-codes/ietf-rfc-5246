@@ -56,3 +56,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.5246.Random.Error` (enum)
 - `IETF.RFC.5246.Record` (enum)
 - `IETF.RFC.5246.Record.AdditionalData` (struct)
+
+## Left out
+
+RFC 9846 replaced RFC 5246 in July 2026. This package stays with RFC 5246 on purpose. RFC 9846 describes TLS 1.3; it does not repeat the messages, the PRF or the key derivation of TLS 1.2, and a client still needs those to reach a server that speaks only TLS 1.2.
+
+- The new names of RFC 9846, appendix D: `main_secret` for `master_secret` and `preliminary_secret` for `pre_master_secret`. This package keeps the names of RFC 5246. No byte on the wire and no derived secret differs, because the PRF labels stay the same.
