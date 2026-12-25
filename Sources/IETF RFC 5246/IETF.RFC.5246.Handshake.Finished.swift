@@ -1,5 +1,5 @@
 public import Binary
-public import IETF_RFC_8446
+public import IETF_RFC_9846
 
 internal import struct Cardinal.Cardinal
 
@@ -21,7 +21,7 @@ extension IETF.RFC.`5246`.Handshake {
 }
 
 extension IETF.RFC.`5246`.Handshake.Finished {
-    public static let handshakeType: IETF.RFC.`8446`.Handshake.MessageType = .finished
+    public static let handshakeType: IETF.RFC.`9846`.Handshake.MessageType = .finished
 
     public static let verifyDataLength = 12
 
@@ -42,8 +42,8 @@ extension IETF.RFC.`5246`.Handshake.Finished {
         )
     }
 
-    public var message: IETF.RFC.`8446`.Handshake.Message {
-        get throws(IETF.RFC.`8446`.Handshake.Message.Error) {
+    public var message: IETF.RFC.`9846`.Handshake.Message {
+        get throws(IETF.RFC.`9846`.Handshake.Message.Error) {
             try IETF.RFC.`5246`.Handshake.message(Self.handshakeType, self)
         }
     }

@@ -1,9 +1,9 @@
-public import IETF_RFC_8446
+public import IETF_RFC_9846
 
 extension IETF.RFC.`5246` {
     @frozen public enum Alert {}
 }
 
 extension IETF.RFC.`5246`.Alert {
-    public static let noRenegotiation = IETF.RFC.`8446`.Alert.Description(rawValue: 100)
+    public static let noRenegotiation = IETF.RFC.`9846`.Alert.Description(rawValue: 100)
 }

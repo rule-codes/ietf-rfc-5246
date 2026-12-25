@@ -1,5 +1,5 @@
 public import Binary
-public import IETF_RFC_8446
+public import IETF_RFC_9846
 
 extension IETF.RFC.`5246`.Handshake {
     @frozen public struct Certificate: Hashable {
@@ -21,12 +21,12 @@ extension IETF.RFC.`5246`.Handshake {
 }
 
 extension IETF.RFC.`5246`.Handshake.Certificate {
-    public static let handshakeType: IETF.RFC.`8446`.Handshake.MessageType = .certificate
+    public static let handshakeType: IETF.RFC.`9846`.Handshake.MessageType = .certificate
 
     static let maximumLength = 0xFF_FFFF
 
-    public var message: IETF.RFC.`8446`.Handshake.Message {
-        get throws(IETF.RFC.`8446`.Handshake.Message.Error) {
+    public var message: IETF.RFC.`9846`.Handshake.Message {
+        get throws(IETF.RFC.`9846`.Handshake.Message.Error) {
             try IETF.RFC.`5246`.Handshake.message(Self.handshakeType, self)
         }
     }

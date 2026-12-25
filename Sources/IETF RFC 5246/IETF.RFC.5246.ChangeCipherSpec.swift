@@ -1,5 +1,5 @@
 public import Binary
-public import IETF_RFC_8446
+public import IETF_RFC_9846
 
 extension IETF.RFC.`5246` {
     @frozen public struct ChangeCipherSpec: Hashable {
@@ -8,7 +8,7 @@ extension IETF.RFC.`5246` {
 }
 
 extension IETF.RFC.`5246`.ChangeCipherSpec {
-    public static let contentType: IETF.RFC.`8446`.ContentType = .changeCipherSpec
+    public static let contentType: IETF.RFC.`9846`.ContentType = .changeCipherSpec
 }
 
 extension IETF.RFC.`5246`.ChangeCipherSpec: Binary.Serializable {

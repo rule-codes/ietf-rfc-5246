@@ -1,17 +1,17 @@
 public import Binary
-public import IETF_RFC_8446
+public import IETF_RFC_9846
 
 extension IETF.RFC.`5246`.Handshake {
     @frozen public struct CertificateRequest: Hashable {
         public let certificateTypes: [IETF.RFC.`5246`.ClientCertificateType]
 
-        public let supportedSignatureAlgorithms: [IETF.RFC.`8446`.Extension.SignatureScheme]
+        public let supportedSignatureAlgorithms: [IETF.RFC.`9846`.Extension.SignatureScheme]
 
         public let certificateAuthorities: [[Byte]]
 
         public init(
             certificateTypes: [IETF.RFC.`5246`.ClientCertificateType],
-            supportedSignatureAlgorithms: [IETF.RFC.`8446`.Extension.SignatureScheme],
+            supportedSignatureAlgorithms: [IETF.RFC.`9846`.Extension.SignatureScheme],
             certificateAuthorities: [[Byte]] = []
         ) throws(Error) {
             guard (1...0xFF).contains(certificateTypes.count) else {
@@ -34,10 +34,10 @@ extension IETF.RFC.`5246`.Handshake {
 }
 
 extension IETF.RFC.`5246`.Handshake.CertificateRequest {
-    public static let handshakeType: IETF.RFC.`8446`.Handshake.MessageType = .certificateRequest
+    public static let handshakeType: IETF.RFC.`9846`.Handshake.MessageType = .certificateRequest
 
-    public var message: IETF.RFC.`8446`.Handshake.Message {
-        get throws(IETF.RFC.`8446`.Handshake.Message.Error) {
+    public var message: IETF.RFC.`9846`.Handshake.Message {
+        get throws(IETF.RFC.`9846`.Handshake.Message.Error) {
             try IETF.RFC.`5246`.Handshake.message(Self.handshakeType, self)
         }
     }
@@ -70,7 +70,7 @@ extension IETF.RFC.`5246`.Handshake.CertificateRequest: Binary.Serializable {
     public init<Bytes: Swift.Collection>(binary bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         var types: [IETF.RFC.`5246`.ClientCertificateType] = []
-        var algorithms: [IETF.RFC.`8446`.Extension.SignatureScheme] = []
+        var algorithms: [IETF.RFC.`9846`.Extension.SignatureScheme] = []
         var names: [[Byte]] = []
         do throws(IETF.RFC.`5246`.Wire.Error) {
             var reader = IETF.RFC.`5246`.Wire.Reader(Array(bytes))
@@ -79,7 +79,7 @@ extension IETF.RFC.`5246`.Handshake.CertificateRequest: Binary.Serializable {
             var nameList = IETF.RFC.`5246`.Wire.Reader(try reader.vector16())
             try reader.expectEnd()
             while !algorithmList.isAtEnd {
-                algorithms.append(IETF.RFC.`8446`.Extension.SignatureScheme(rawValue: try algorithmList.uint16()))
+                algorithms.append(IETF.RFC.`9846`.Extension.SignatureScheme(rawValue: try algorithmList.uint16()))
             }
             while !nameList.isAtEnd {
                 names.append(try nameList.vector16())

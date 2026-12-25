@@ -1,5 +1,5 @@
 public import Binary
-public import IETF_RFC_8446
+public import IETF_RFC_9846
 
 extension IETF.RFC.`5246`.Handshake {
     @frozen public struct ServerHelloDone: Hashable {
@@ -8,10 +8,10 @@ extension IETF.RFC.`5246`.Handshake {
 }
 
 extension IETF.RFC.`5246`.Handshake.ServerHelloDone {
-    public static let handshakeType = IETF.RFC.`8446`.Handshake.MessageType(rawValue: 14)
+    public static let handshakeType = IETF.RFC.`9846`.Handshake.MessageType(rawValue: 14)
 
-    public var message: IETF.RFC.`8446`.Handshake.Message {
-        get throws(IETF.RFC.`8446`.Handshake.Message.Error) {
+    public var message: IETF.RFC.`9846`.Handshake.Message {
+        get throws(IETF.RFC.`9846`.Handshake.Message.Error) {
             try IETF.RFC.`5246`.Handshake.message(Self.handshakeType, self)
         }
     }

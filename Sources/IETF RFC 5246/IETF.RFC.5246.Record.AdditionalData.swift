@@ -1,5 +1,5 @@
 public import Binary
-public import IETF_RFC_8446
+public import IETF_RFC_9846
 
 extension IETF.RFC.`5246`.Record {
     @frozen public struct AdditionalData: Hashable {
@@ -7,7 +7,7 @@ extension IETF.RFC.`5246`.Record {
 
         public let header: [Byte]
 
-        public init(sequenceNumber: UInt64, plaintext: IETF.RFC.`8446`.Record) {
+        public init(sequenceNumber: UInt64, plaintext: IETF.RFC.`9846`.Record) {
             var header: [Byte] = []
             header.reserveCapacity(5 + plaintext.fragment.count)
             plaintext.serialize(into: &header)

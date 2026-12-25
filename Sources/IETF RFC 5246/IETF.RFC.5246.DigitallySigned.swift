@@ -1,13 +1,13 @@
 public import Binary
-public import IETF_RFC_8446
+public import IETF_RFC_9846
 
 extension IETF.RFC.`5246` {
     @frozen public struct DigitallySigned: Hashable {
-        public let algorithm: IETF.RFC.`8446`.Extension.SignatureScheme
+        public let algorithm: IETF.RFC.`9846`.Extension.SignatureScheme
 
         public let signature: [Byte]
 
-        public init(algorithm: IETF.RFC.`8446`.Extension.SignatureScheme, signature: [Byte]) throws(Error) {
+        public init(algorithm: IETF.RFC.`9846`.Extension.SignatureScheme, signature: [Byte]) throws(Error) {
             guard signature.count <= 0xFFFF else { throw .signatureTooLong(signature.count) }
             self.algorithm = algorithm
             self.signature = signature
@@ -39,6 +39,6 @@ extension IETF.RFC.`5246`.DigitallySigned: Binary.Serializable {
             case .trailingData(let remaining): throw .trailingData(remaining)
             }
         }
-        try self.init(algorithm: IETF.RFC.`8446`.Extension.SignatureScheme(rawValue: algorithm), signature: signature)
+        try self.init(algorithm: IETF.RFC.`9846`.Extension.SignatureScheme(rawValue: algorithm), signature: signature)
     }
 }

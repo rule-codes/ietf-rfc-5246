@@ -1,6 +1,6 @@
 import Binary
 import IETF_RFC_2104
-import IETF_RFC_8446
+import IETF_RFC_9846
 import Testing
 
 import struct Cardinal.Cardinal
@@ -181,7 +181,7 @@ extension `IETF.RFC.5246 Tests` {
     struct `Record` {
         @Test
         func `Additional data is sequence number, type, version and length`() throws {
-            let plaintext = try IETF.RFC.`8446`.Record(
+            let plaintext = try IETF.RFC.`9846`.Record(
                 contentType: .applicationData,
                 fragment: Array(repeating: Byte(0), count: 0x0123)
             )
