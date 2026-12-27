@@ -34,14 +34,14 @@ extension IETF.RFC.`5246`.PRF {
         message.reserveCapacity(Self.digestBound + head.count + tail.count)
         message.append(contentsOf: head)
         message.append(contentsOf: tail)
-        var a = hmac(secret, message)
-        message.insert(contentsOf: a, at: 0)
-        while output.count < count {
-            output.append(contentsOf: hmac(secret, message).prefix(count - output.count))
-            guard output.count < count else { break }
-            let previous = a.count
+        var a = message
+        while case let missing = count &- output.count, missing > 0 {
             a = hmac(secret, a)
-            message.replaceSubrange(0..<previous, with: a)
+            message.removeAll(keepingCapacity: true)
+            message.append(contentsOf: a)
+            message.append(contentsOf: head)
+            message.append(contentsOf: tail)
+            output.append(contentsOf: hmac(secret, message).prefix(missing))
         }
         return output
     }

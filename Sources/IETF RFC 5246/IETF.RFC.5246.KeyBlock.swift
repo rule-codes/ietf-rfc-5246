@@ -17,11 +17,10 @@ extension IETF.RFC.`5246` {
         public let serverWriteIV: [Byte]
 
         init(_ bytes: [Byte], lengths: Lengths) {
-            var index = 0
+            var rest = bytes[...]
             func next(_ length: Cardinal) -> [Byte] {
-                let count = Int(clamping: length)
-                defer { index += count }
-                return Array(bytes[index..<index + count])
+                defer { rest = rest.dropFirst(length) }
+                return Array(rest.prefix(length))
             }
             self.clientWriteMACKey = next(lengths.macKey)
             self.serverWriteMACKey = next(lengths.macKey)

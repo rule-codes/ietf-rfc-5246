@@ -42,7 +42,7 @@ extension IETF.RFC.`5246`.MasterSecret {
     ) {
         self.init(
             __unchecked: (),
-            bytes: prf(secret: preMasterSecret, label: label, seed: seed, count: Cardinal(UInt(Self.count)))
+            bytes: prf(secret: preMasterSecret, label: label, seed: seed, count: Cardinal(UInt(bitPattern: Self.count)))
         )
     }
 

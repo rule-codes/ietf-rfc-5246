@@ -1,19 +1,22 @@
 public import Binary
 public import IETF_RFC_9846
 
+internal import struct Cardinal.Cardinal
+
 extension IETF.RFC.`5246`.Handshake {
     @frozen public struct Certificate: Hashable {
         public let certificates: [[Byte]]
 
         public init(certificates: [[Byte]]) throws(Error) {
-            var length = 0
+            var total: Cardinal = 0
             for certificate in certificates {
                 guard !certificate.isEmpty else { throw .emptyCertificate }
                 guard certificate.count <= Self.maximumLength else {
                     throw .certificateTooLong(certificate.count)
                 }
-                length += 3 + certificate.count
+                total = total.add.saturating(Cardinal(UInt(3 + certificate.count)))
             }
+            let length = Int(clamping: total)
             guard length <= Self.maximumLength else { throw .listTooLong(length) }
             self.certificates = certificates
         }

@@ -37,7 +37,7 @@ extension IETF.RFC.`5246`.Handshake.Finished {
                 secret: masterSecret.bytes,
                 label: sender.label,
                 seed: handshakeHash,
-                count: Cardinal(UInt(Self.verifyDataLength))
+                count: Cardinal(UInt(bitPattern: Self.verifyDataLength))
             )
         )
     }

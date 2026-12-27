@@ -141,6 +141,18 @@ extension `IETF.RFC.5246 Tests` {
                     == prf(secret: secret, label: label, seed: seed, count: 100)
             )
         }
+
+        @Test(arguments: [0, 1, 31, 32, 33, 64, 65])
+        func `A shorter output is the beginning of a longer one`(count: Int) throws {
+            let prf = `IETF.RFC.5246 Tests`.Hash.sha256.prf
+            let secret = Array(repeating: Byte(7), count: 48)
+            let seed = Array(repeating: Byte(9), count: 32)
+            let long = prf(secret: secret, label: .keyExpansion, seed: seed, count: 100)
+            #expect(
+                prf(secret: secret, label: .keyExpansion, seed: seed, count: try Cardinal(count))
+                    == Array(long.prefix(count))
+            )
+        }
     }
 
     @Suite
@@ -200,6 +212,9 @@ extension `IETF.RFC.5246 Tests` {
             #expect(throws: IETF.RFC.`5246`.ChangeCipherSpec.Error.trailingData(1)) {
                 try IETF.RFC.`5246`.ChangeCipherSpec(binary: [Byte(1), Byte(1)])
             }
+            #expect(throws: IETF.RFC.`5246`.ChangeCipherSpec.Error.truncated) {
+                try IETF.RFC.`5246`.ChangeCipherSpec(binary: [Byte]())
+            }
         }
     }
 
@@ -219,6 +234,7 @@ extension `IETF.RFC.5246 Tests` {
             #expect(throws: IETF.RFC.`5246`.Handshake.ServerHelloDone.Error.trailingData(1)) {
                 try IETF.RFC.`5246`.Handshake.ServerHelloDone(binary: [Byte(0)])
             }
+            #expect(try IETF.RFC.`5246`.Handshake.ServerHelloDone(binary: [Byte]()) == .init())
             #expect(try IETF.RFC.`5246`.Handshake.HelloRequest(binary: [Byte]()) == .init())
             #expect(throws: IETF.RFC.`5246`.Handshake.HelloRequest.Error.trailingData(1)) {
                 try IETF.RFC.`5246`.Handshake.HelloRequest(binary: [Byte(0)])
@@ -247,6 +263,28 @@ extension `IETF.RFC.5246 Tests` {
             #expect(throws: IETF.RFC.`5246`.Handshake.Certificate.Error.truncated) {
                 try IETF.RFC.`5246`.Handshake.Certificate(binary: Array(bytes.prefix(4)))
             }
+            #expect(throws: IETF.RFC.`5246`.Handshake.Certificate.Error.truncated) {
+                try IETF.RFC.`5246`.Handshake.Certificate(binary: Array(bytes.prefix(2)))
+            }
+            #expect(throws: IETF.RFC.`5246`.Handshake.Certificate.Error.trailingData(1)) {
+                try IETF.RFC.`5246`.Handshake.Certificate(binary: `IETF.RFC.5246 Tests`.bytes("00000000"))
+            }
+        }
+
+        @Test
+        func `A certificate and the list of them each have a length of 24 bits`() throws {
+            let largest = Array(repeating: Byte(0x30), count: 0xFF_FFFF)
+            let fits = Array(largest.dropLast(3))
+            #expect(try IETF.RFC.`5246`.Handshake.Certificate(certificates: [fits]).certificates == [fits])
+            #expect(throws: IETF.RFC.`5246`.Handshake.Certificate.Error.listTooLong(0x100_0000)) {
+                try IETF.RFC.`5246`.Handshake.Certificate(certificates: [fits + [Byte(0)]])
+            }
+            #expect(throws: IETF.RFC.`5246`.Handshake.Certificate.Error.listTooLong(3 * 0x100_0002)) {
+                try IETF.RFC.`5246`.Handshake.Certificate(certificates: [largest, largest, largest])
+            }
+            #expect(throws: IETF.RFC.`5246`.Handshake.Certificate.Error.certificateTooLong(0x100_0000)) {
+                try IETF.RFC.`5246`.Handshake.Certificate(certificates: [largest + [Byte(0)]])
+            }
         }
 
         @Test
@@ -263,6 +301,33 @@ extension `IETF.RFC.5246 Tests` {
             #expect(message.body == request.bytes)
             #expect(throws: IETF.RFC.`5246`.Handshake.CertificateRequest.Error.truncated) {
                 try IETF.RFC.`5246`.Handshake.CertificateRequest(binary: Array(request.bytes.dropLast()))
+            }
+            #expect(throws: IETF.RFC.`5246`.Handshake.CertificateRequest.Error.trailingData(1)) {
+                try IETF.RFC.`5246`.Handshake.CertificateRequest(binary: request.bytes + [Byte(0)])
+            }
+        }
+
+        @Test
+        func `Distinguished names and the list of them each have a length of 16 bits`() throws {
+            func request(_ lengths: Int...) throws(IETF.RFC.`5246`.Handshake.CertificateRequest.Error) -> [Int] {
+                try IETF.RFC.`5246`.Handshake.CertificateRequest(
+                    certificateTypes: [.rsaSign],
+                    supportedSignatureAlgorithms: [.rsaPkcs1Sha256],
+                    certificateAuthorities: lengths.map { Array(repeating: Byte(0x30), count: $0) }
+                ).certificateAuthorities.map(\.count)
+            }
+            #expect(try request(1, 0xFFFA) == [1, 0xFFFA])
+            #expect(throws: IETF.RFC.`5246`.Handshake.CertificateRequest.Error.certificateAuthoritiesTooLong(0x1_0000)) {
+                try request(1, 0xFFFB)
+            }
+            #expect(throws: IETF.RFC.`5246`.Handshake.CertificateRequest.Error.certificateAuthoritiesTooLong(0x1_0001)) {
+                try request(0xFFFF)
+            }
+            #expect(throws: IETF.RFC.`5246`.Handshake.CertificateRequest.Error.distinguishedNameLength(0)) {
+                try request(0)
+            }
+            #expect(throws: IETF.RFC.`5246`.Handshake.CertificateRequest.Error.distinguishedNameLength(0x1_0000)) {
+                try request(0x1_0000)
             }
         }
 
@@ -292,6 +357,21 @@ extension `IETF.RFC.5246 Tests` {
             #expect(try IETF.RFC.`5246`.DigitallySigned(binary: signed.bytes) == signed)
             #expect(throws: IETF.RFC.`5246`.DigitallySigned.Error.trailingData(1)) {
                 try IETF.RFC.`5246`.DigitallySigned(binary: signed.bytes + [Byte(0)])
+            }
+            for count in signed.bytes.indices {
+                #expect(throws: IETF.RFC.`5246`.DigitallySigned.Error.truncated) {
+                    try IETF.RFC.`5246`.DigitallySigned(binary: Array(signed.bytes.prefix(count)))
+                }
+            }
+        }
+
+        @Test
+        func `A signature has a length of 16 bits`() throws {
+            let largest = Array(repeating: Byte(1), count: 0xFFFF)
+            let signed = try IETF.RFC.`5246`.DigitallySigned(algorithm: .ecdsaSecp256r1Sha256, signature: largest)
+            #expect(try IETF.RFC.`5246`.DigitallySigned(binary: signed.bytes) == signed)
+            #expect(throws: IETF.RFC.`5246`.DigitallySigned.Error.signatureTooLong(0x1_0000)) {
+                try IETF.RFC.`5246`.DigitallySigned(algorithm: .ecdsaSecp256r1Sha256, signature: largest + [Byte(1)])
             }
         }
     }

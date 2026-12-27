@@ -20,12 +20,12 @@ extension IETF.RFC.`5246`.Handshake {
             guard (1...0x7FFF).contains(supportedSignatureAlgorithms.count) else {
                 throw .signatureAlgorithmsCount(supportedSignatureAlgorithms.count)
             }
-            var length = 0
+            var length: UInt64 = 0
             for name in certificateAuthorities {
                 guard (1...0xFFFF).contains(name.count) else { throw .distinguishedNameLength(name.count) }
-                length += 2 + name.count
+                length &+= UInt64(2 + name.count)
             }
-            guard length <= 0xFFFF else { throw .certificateAuthoritiesTooLong(length) }
+            guard length <= 0xFFFF else { throw .certificateAuthoritiesTooLong(Int(clamping: length)) }
             self.certificateTypes = certificateTypes
             self.supportedSignatureAlgorithms = supportedSignatureAlgorithms
             self.certificateAuthorities = certificateAuthorities
@@ -78,6 +78,7 @@ extension IETF.RFC.`5246`.Handshake.CertificateRequest: Binary.Serializable {
             var algorithmList = IETF.RFC.`5246`.Wire.Reader(try reader.vector16())
             var nameList = IETF.RFC.`5246`.Wire.Reader(try reader.vector16())
             try reader.expectEnd()
+            algorithms.reserveCapacity(algorithmList.remaining / 2)
             while !algorithmList.isAtEnd {
                 algorithms.append(IETF.RFC.`9846`.Extension.SignatureScheme(rawValue: try algorithmList.uint16()))
             }

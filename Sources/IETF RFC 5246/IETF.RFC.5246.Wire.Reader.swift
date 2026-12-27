@@ -1,5 +1,4 @@
 internal import Binary
-internal import IETF_RFC_9846
 
 extension IETF.RFC.`5246`.Wire {
     struct Reader {
@@ -15,13 +14,13 @@ extension IETF.RFC.`5246`.Wire {
 }
 
 extension IETF.RFC.`5246`.Wire.Reader {
-    var remaining: Int { bytes.count - index }
+    var remaining: Int { bytes.count &- index }
 
     var isAtEnd: Bool { index >= bytes.count }
 
     mutating func byte() throws(IETF.RFC.`5246`.Wire.Error) -> UInt8 {
         guard index < bytes.count else { throw .truncated }
-        defer { index += 1 }
+        defer { index &+= 1 }
         return bytes[index].underlying
     }
 
@@ -31,28 +30,25 @@ extension IETF.RFC.`5246`.Wire.Reader {
         return (UInt16(hi) << 8) | UInt16(lo)
     }
 
-    mutating func uint24() throws(IETF.RFC.`5246`.Wire.Error) -> Int {
-        var reader = IETF.RFC.`9846`.Wire.Reader(try take(3))
-        do throws(IETF.RFC.`9846`.Wire.Error) {
-            return Int(try reader.uint24())
-        } catch {
-            throw .truncated
-        }
+    mutating func uint24() throws(IETF.RFC.`5246`.Wire.Error) -> UInt32 {
+        let high = try byte()
+        let low = try uint16()
+        return (UInt32(high) << 16) | UInt32(low)
     }
 
-    mutating func take(_ count: Int) throws(IETF.RFC.`5246`.Wire.Error) -> [Byte] {
+    mutating func take(_ count: UInt32) throws(IETF.RFC.`5246`.Wire.Error) -> [Byte] {
         guard remaining >= count else { throw .truncated }
-        let slice = bytes[index..<index + count]
-        index += count
-        return Array(slice)
+        let start = index
+        index &+= Int(count)
+        return Array(bytes[start..<index])
     }
 
     mutating func vector8() throws(IETF.RFC.`5246`.Wire.Error) -> [Byte] {
-        try take(Int(try byte()))
+        try take(UInt32(try byte()))
     }
 
     mutating func vector16() throws(IETF.RFC.`5246`.Wire.Error) -> [Byte] {
-        try take(Int(try uint16()))
+        try take(UInt32(try uint16()))
     }
 
     mutating func vector24() throws(IETF.RFC.`5246`.Wire.Error) -> [Byte] {

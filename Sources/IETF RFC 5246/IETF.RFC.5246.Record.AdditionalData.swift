@@ -9,9 +9,10 @@ extension IETF.RFC.`5246`.Record {
 
         public init(sequenceNumber: UInt64, plaintext: IETF.RFC.`9846`.Record) {
             var header: [Byte] = []
-            header.reserveCapacity(5 + plaintext.fragment.count)
-            plaintext.serialize(into: &header)
-            header.removeLast(plaintext.fragment.count)
+            header.reserveCapacity(5)
+            header.append(Byte(plaintext.contentType.rawValue))
+            plaintext.legacyVersion.serialize(into: &header)
+            UInt16(truncatingIfNeeded: plaintext.fragment.count).bytes(into: &header, endianness: .big)
             self.sequenceNumber = sequenceNumber
             self.header = header
         }

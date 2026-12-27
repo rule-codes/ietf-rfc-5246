@@ -1,0 +1,23 @@
+[
+  {
+    "place": "Sources/IETF RFC 5246/IETF.RFC.5246.Wire.Reader.swift byte index",
+    "digest": "312e43173230ee02-cc83708777302f85",
+    "claim": "safe",
+    "reason": "`guard index < bytes.count` throws first, and index is never below 0 and never past bytes.count: init(_:) starts it at 0, byte() moves it by one only after `guard index < bytes.count`, and take(_:) moves it by count only after `guard remaining >= count`, where remaining is bytes.count - index. bytes is a let, so its count never changes. A reader over an ArraySlice, which the tool can follow, parsed a certificate 31% and a signature 41% slower.",
+    "writer": 10027
+  },
+  {
+    "place": "Sources/IETF RFC 5246/IETF.RFC.5246.Wire.Reader.swift take index",
+    "digest": "c9b4e987e8f06190-a426ae4e3e0c0070",
+    "claim": "safe",
+    "reason": "start is index before the move and index is the place after it, and index is never below 0 and never past bytes.count: init(_:) starts it at 0, byte() moves it by one only after `guard index < bytes.count`, and take(_:) moves it by count only after `guard remaining >= count`, where remaining is bytes.count - index. bytes is a let, so its count never changes. So the range lies in the array.",
+    "writer": 10027
+  },
+  {
+    "place": "Sources/IETF RFC 5246/IETF.RFC.5246.Wire.Reader.swift take range",
+    "digest": "699c0e5a84c6d253-a426ae4e3e0c0070",
+    "claim": "safe",
+    "reason": "count is a UInt32, so `index &+= Int(count)` never moves index below start; it does not wrap, for `guard remaining >= count` throws first, so count is at most bytes.count - start.",
+    "writer": 10027
+  }
+]
