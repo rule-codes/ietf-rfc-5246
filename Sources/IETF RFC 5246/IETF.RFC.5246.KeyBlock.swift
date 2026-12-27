@@ -1,20 +1,38 @@
 public import Binary
+internal import CPU
 
 internal import struct Cardinal.Cardinal
 
 extension IETF.RFC.`5246` {
-    @frozen public struct KeyBlock: Hashable {
-        public let clientWriteMACKey: [Byte]
+    public struct KeyBlock: Sendable {
+        private let storage: Storage
 
-        public let serverWriteMACKey: [Byte]
+        init(_ bytes: [Byte], lengths: Lengths) {
+            self.storage = Storage(bytes, lengths: lengths)
+        }
+    }
+}
 
-        public let clientWriteKey: [Byte]
+extension IETF.RFC.`5246`.KeyBlock {
+    @safe
+    private final class Storage: Sendable {
+        // SAFETY: written only by `init` and by `deinit`, which runs once no other reference is left
+        nonisolated(unsafe) private(set) var clientWriteMACKey: [Byte]
 
-        public let serverWriteKey: [Byte]
+        // SAFETY: written only by `init` and by `deinit`, which runs once no other reference is left
+        nonisolated(unsafe) private(set) var serverWriteMACKey: [Byte]
 
-        public let clientWriteIV: [Byte]
+        // SAFETY: written only by `init` and by `deinit`, which runs once no other reference is left
+        nonisolated(unsafe) private(set) var clientWriteKey: [Byte]
 
-        public let serverWriteIV: [Byte]
+        // SAFETY: written only by `init` and by `deinit`, which runs once no other reference is left
+        nonisolated(unsafe) private(set) var serverWriteKey: [Byte]
+
+        // SAFETY: written only by `init` and by `deinit`, which runs once no other reference is left
+        nonisolated(unsafe) private(set) var clientWriteIV: [Byte]
+
+        // SAFETY: written only by `init` and by `deinit`, which runs once no other reference is left
+        nonisolated(unsafe) private(set) var serverWriteIV: [Byte]
 
         init(_ bytes: [Byte], lengths: Lengths) {
             var rest = bytes[...]
@@ -22,12 +40,53 @@ extension IETF.RFC.`5246` {
                 defer { rest = rest.dropFirst(length) }
                 return Array(rest.prefix(length))
             }
-            self.clientWriteMACKey = next(lengths.macKey)
-            self.serverWriteMACKey = next(lengths.macKey)
-            self.clientWriteKey = next(lengths.key)
-            self.serverWriteKey = next(lengths.key)
-            self.clientWriteIV = next(lengths.iv)
-            self.serverWriteIV = next(lengths.iv)
+            unsafe self.clientWriteMACKey = next(lengths.macKey)
+            unsafe self.serverWriteMACKey = next(lengths.macKey)
+            unsafe self.clientWriteKey = next(lengths.key)
+            unsafe self.serverWriteKey = next(lengths.key)
+            unsafe self.clientWriteIV = next(lengths.iv)
+            unsafe self.serverWriteIV = next(lengths.iv)
         }
+
+        deinit {
+            unsafe CPU.Secret.wipe(&clientWriteMACKey)
+            unsafe CPU.Secret.wipe(&serverWriteMACKey)
+            unsafe CPU.Secret.wipe(&clientWriteKey)
+            unsafe CPU.Secret.wipe(&serverWriteKey)
+            unsafe CPU.Secret.wipe(&clientWriteIV)
+            unsafe CPU.Secret.wipe(&serverWriteIV)
+        }
+    }
+
+    public var clientWriteMACKey: [Byte] { unsafe storage.clientWriteMACKey }
+
+    public var serverWriteMACKey: [Byte] { unsafe storage.serverWriteMACKey }
+
+    public var clientWriteKey: [Byte] { unsafe storage.clientWriteKey }
+
+    public var serverWriteKey: [Byte] { unsafe storage.serverWriteKey }
+
+    public var clientWriteIV: [Byte] { unsafe storage.clientWriteIV }
+
+    public var serverWriteIV: [Byte] { unsafe storage.serverWriteIV }
+}
+
+extension IETF.RFC.`5246`.KeyBlock: Swift.Hashable {
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.clientWriteMACKey == rhs.clientWriteMACKey
+            && lhs.serverWriteMACKey == rhs.serverWriteMACKey
+            && lhs.clientWriteKey == rhs.clientWriteKey
+            && lhs.serverWriteKey == rhs.serverWriteKey
+            && lhs.clientWriteIV == rhs.clientWriteIV
+            && lhs.serverWriteIV == rhs.serverWriteIV
+    }
+
+    public func hash(into hasher: inout Swift.Hasher) {
+        hasher.combine(clientWriteMACKey)
+        hasher.combine(serverWriteMACKey)
+        hasher.combine(clientWriteKey)
+        hasher.combine(serverWriteKey)
+        hasher.combine(clientWriteIV)
+        hasher.combine(serverWriteIV)
     }
 }

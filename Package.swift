@@ -20,6 +20,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/binary", branch: "main", traits: ["Serializer"]),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2104", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cpu", branch: "main"),
     ],
     targets: [
         .target(
@@ -29,6 +30,7 @@ let package = Package(
                 .product(name: "IETF RFC 9846", package: "ietf-rfc-9846"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "CPU", package: "cpu"),
             ]
         ),
         .testTarget(

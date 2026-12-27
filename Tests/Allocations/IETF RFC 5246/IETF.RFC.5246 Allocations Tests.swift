@@ -28,11 +28,11 @@
         }
 
         @Test
-        func `A session secret is the PRF output and its one message buffer`() {
+        func `A session secret is the PRF output, its one message buffer and the storage that wipes it`() {
             let bytes: [Byte] = [Byte(bitPattern: 1)]
             let prf = IETF.RFC.`5246`.PRF(hmac: { _, _ in bytes })
             let label = IETF.RFC.`5246`.PRF.Label.masterSecret
-            Self.record("IETF.RFC.`5246`.MasterSecret.init(preMasterSecret:label:seed:prf:)", expected: 2) {
+            Self.record("IETF.RFC.`5246`.MasterSecret.init(preMasterSecret:label:seed:prf:)", expected: 3) {
                 Benchmark.consume(
                     IETF.RFC.`5246`.MasterSecret(preMasterSecret: bytes, label: label, seed: bytes, prf: prf)
                 )

@@ -1,19 +1,48 @@
 public import Binary
+internal import CPU
 
 public import struct Cardinal.Cardinal
 
 extension IETF.RFC.`5246` {
-    @frozen public struct MasterSecret: Hashable {
-        public let bytes: [Byte]
+    public struct MasterSecret: Sendable {
+        private let storage: Storage
 
         public init(bytes: [Byte]) throws(Error) {
             guard bytes.count == Self.count else { throw .length(bytes.count) }
-            self.bytes = bytes
+            self.storage = Storage(bytes)
         }
 
         init(__unchecked: Void, bytes: [Byte]) {
-            self.bytes = bytes
+            self.storage = Storage(bytes)
         }
+    }
+}
+
+extension IETF.RFC.`5246`.MasterSecret {
+    @safe
+    private final class Storage: Sendable {
+        // SAFETY: written only by `init` and by `deinit`, which runs once no other reference is left
+        nonisolated(unsafe) private(set) var bytes: [Byte]
+
+        init(_ bytes: [Byte]) {
+            unsafe self.bytes = bytes
+        }
+
+        deinit {
+            unsafe CPU.Secret.wipe(&bytes)
+        }
+    }
+
+    public var bytes: [Byte] { unsafe storage.bytes }
+}
+
+extension IETF.RFC.`5246`.MasterSecret: Swift.Hashable {
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.bytes == rhs.bytes
+    }
+
+    public func hash(into hasher: inout Swift.Hasher) {
+        hasher.combine(bytes)
     }
 }
 
@@ -61,9 +90,8 @@ extension IETF.RFC.`5246`.MasterSecret {
         lengths: IETF.RFC.`5246`.KeyBlock.Lengths,
         prf: IETF.RFC.`5246`.PRF
     ) -> IETF.RFC.`5246`.KeyBlock {
-        IETF.RFC.`5246`.KeyBlock(
-            keyBlock(serverRandom: serverRandom, clientRandom: clientRandom, count: lengths.count, prf: prf),
-            lengths: lengths
-        )
+        var block = keyBlock(serverRandom: serverRandom, clientRandom: clientRandom, count: lengths.count, prf: prf)
+        defer { CPU.Secret.wipe(&block) }
+        return IETF.RFC.`5246`.KeyBlock(block, lengths: lengths)
     }
 }

@@ -1,4 +1,5 @@
 public import Binary
+internal import CPU
 
 public import struct Cardinal.Cardinal
 
@@ -34,14 +35,22 @@ extension IETF.RFC.`5246`.PRF {
         message.reserveCapacity(Self.digestBound + head.count + tail.count)
         message.append(contentsOf: head)
         message.append(contentsOf: tail)
-        var a = message
+        var a: [Byte] = []
+        defer {
+            CPU.Secret.wipe(&a)
+            CPU.Secret.wipe(&message)
+        }
         while case let missing = count &- output.count, missing > 0 {
-            a = hmac(secret, a)
+            let next = hmac(secret, a.isEmpty ? message : a)
+            CPU.Secret.wipe(&a)
+            a = next
             message.removeAll(keepingCapacity: true)
             message.append(contentsOf: a)
             message.append(contentsOf: head)
             message.append(contentsOf: tail)
-            output.append(contentsOf: hmac(secret, message).prefix(missing))
+            var block = hmac(secret, message)
+            output.append(contentsOf: block.prefix(missing))
+            CPU.Secret.wipe(&block)
         }
         return output
     }
