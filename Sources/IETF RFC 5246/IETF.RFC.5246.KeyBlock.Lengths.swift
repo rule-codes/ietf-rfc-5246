@@ -8,17 +8,17 @@ extension IETF.RFC.`5246`.KeyBlock {
 
         public let iv: Cardinal
 
-        public init(macKey: Cardinal, key: Cardinal, iv: Cardinal) {
-            self.macKey = macKey
-            self.key = key
-            self.iv = iv
+        public init(macKey: UInt8, key: UInt8, iv: UInt8) {
+            self.macKey = Cardinal(macKey)
+            self.key = Cardinal(key)
+            self.iv = Cardinal(iv)
         }
     }
 }
 
 extension IETF.RFC.`5246`.KeyBlock.Lengths {
     public var count: Cardinal {
-        let half = macKey + key + iv
-        return half + half
+        let half = macKey.add.saturating(key).add.saturating(iv)
+        return half.add.saturating(half)
     }
 }

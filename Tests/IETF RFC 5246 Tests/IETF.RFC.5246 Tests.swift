@@ -105,6 +105,7 @@ extension `IETF.RFC.5246 Tests` {
             )
             let raw = `IETF.RFC.5246 Tests`.bytes(vector.keyBlock)
             #expect(lengths.count == 40)
+            #expect(IETF.RFC.`5246`.KeyBlock.Lengths(macKey: .max, key: .max, iv: .max).count == 1530)
             #expect(block.clientWriteMACKey.isEmpty)
             #expect(block.clientWriteKey == Array(raw[0..<16]))
             #expect(block.serverWriteKey == Array(raw[16..<32]))
