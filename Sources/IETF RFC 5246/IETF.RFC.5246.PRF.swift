@@ -28,6 +28,7 @@ extension IETF.RFC.`5246`.PRF {
     }
 
     private func expand(secret: [Byte], head: [Byte], tail: [Byte], count: Cardinal) -> [Byte] {
+        unsafe CPU.Secret.mark(secret.span.bytes)
         let count = Int(clamping: count)
         var output: [Byte] = []
         output.reserveCapacity(count)
@@ -42,6 +43,7 @@ extension IETF.RFC.`5246`.PRF {
         }
         while case let missing = count &- output.count, missing > 0 {
             let next = hmac(secret, a.isEmpty ? message : a)
+            unsafe CPU.Secret.mark(next.span.bytes)
             CPU.Secret.wipe(&a)
             a = next
             message.removeAll(keepingCapacity: true)
@@ -49,6 +51,7 @@ extension IETF.RFC.`5246`.PRF {
             message.append(contentsOf: head)
             message.append(contentsOf: tail)
             var block = hmac(secret, message)
+            unsafe CPU.Secret.mark(block.span.bytes)
             output.append(contentsOf: block.prefix(missing))
             CPU.Secret.wipe(&block)
         }

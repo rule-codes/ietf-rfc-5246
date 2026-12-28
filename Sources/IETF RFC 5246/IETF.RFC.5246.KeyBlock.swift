@@ -35,6 +35,7 @@ extension IETF.RFC.`5246`.KeyBlock {
         nonisolated(unsafe) private(set) var serverWriteIV: [Byte]
 
         init(_ bytes: [Byte], lengths: Lengths) {
+            unsafe CPU.Secret.mark(bytes.span.bytes)
             var rest = bytes[...]
             func next(_ length: Cardinal) -> [Byte] {
                 defer { rest = rest.dropFirst(length) }
@@ -73,12 +74,18 @@ extension IETF.RFC.`5246`.KeyBlock {
 
 extension IETF.RFC.`5246`.KeyBlock: Swift.Hashable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.clientWriteMACKey == rhs.clientWriteMACKey
-            && lhs.serverWriteMACKey == rhs.serverWriteMACKey
-            && lhs.clientWriteKey == rhs.clientWriteKey
-            && lhs.serverWriteKey == rhs.serverWriteKey
-            && lhs.clientWriteIV == rhs.clientWriteIV
-            && lhs.serverWriteIV == rhs.serverWriteIV
+        let left = [lhs.clientWriteMACKey, lhs.serverWriteMACKey, lhs.clientWriteKey, lhs.serverWriteKey, lhs.clientWriteIV, lhs.serverWriteIV]
+        let right = [rhs.clientWriteMACKey, rhs.serverWriteMACKey, rhs.clientWriteKey, rhs.serverWriteKey, rhs.clientWriteIV, rhs.serverWriteIV]
+        var difference: UInt8 = 0
+        for (left, right) in zip(left, right) {
+            guard left.count == right.count else { return false }
+            unsafe CPU.Secret.mark(left.span.bytes)
+            unsafe CPU.Secret.mark(right.span.bytes)
+            for index in left.indices {
+                difference |= left[index].underlying ^ right[index].underlying
+            }
+        }
+        return CPU.Secret.release(difference) == 0
     }
 
     public func hash(into hasher: inout Swift.Hasher) {

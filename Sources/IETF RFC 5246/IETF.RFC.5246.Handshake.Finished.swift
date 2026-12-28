@@ -1,4 +1,5 @@
 public import Binary
+internal import CPU
 public import IETF_RFC_9846
 
 internal import struct Cardinal.Cardinal
@@ -31,10 +32,12 @@ extension IETF.RFC.`5246`.Handshake.Finished {
         handshakeHash: [Byte],
         prf: IETF.RFC.`5246`.PRF
     ) {
+        let secret = masterSecret.bytes
+        unsafe CPU.Secret.mark(secret.span.bytes)
         self.init(
             __unchecked: (),
             verifyData: prf(
-                secret: masterSecret.bytes,
+                secret: secret,
                 label: sender.label,
                 seed: handshakeHash,
                 count: Cardinal(UInt(bitPattern: Self.verifyDataLength))

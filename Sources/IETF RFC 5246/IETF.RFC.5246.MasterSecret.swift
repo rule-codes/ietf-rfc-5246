@@ -8,6 +8,7 @@ extension IETF.RFC.`5246` {
         private let storage: Storage
 
         public init(bytes: [Byte]) throws(Error) {
+            unsafe CPU.Secret.mark(bytes.span.bytes)
             guard bytes.count == Self.count else { throw .length(bytes.count) }
             self.storage = Storage(bytes)
         }
@@ -38,7 +39,16 @@ extension IETF.RFC.`5246`.MasterSecret {
 
 extension IETF.RFC.`5246`.MasterSecret: Swift.Hashable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.bytes == rhs.bytes
+        let left = lhs.bytes
+        let right = rhs.bytes
+        unsafe CPU.Secret.mark(left.span.bytes)
+        unsafe CPU.Secret.mark(right.span.bytes)
+        guard left.count == right.count else { return false }
+        var difference: UInt8 = 0
+        for index in left.indices {
+            difference |= left[index].underlying ^ right[index].underlying
+        }
+        return CPU.Secret.release(difference) == 0
     }
 
     public func hash(into hasher: inout Swift.Hasher) {
@@ -69,6 +79,7 @@ extension IETF.RFC.`5246`.MasterSecret {
         seed: [Byte],
         prf: IETF.RFC.`5246`.PRF
     ) {
+        unsafe CPU.Secret.mark(preMasterSecret.span.bytes)
         self.init(
             __unchecked: (),
             bytes: prf(secret: preMasterSecret, label: label, seed: seed, count: Cardinal(UInt(bitPattern: Self.count)))
@@ -81,7 +92,9 @@ extension IETF.RFC.`5246`.MasterSecret {
         count: Cardinal,
         prf: IETF.RFC.`5246`.PRF
     ) -> [Byte] {
-        prf(secret: bytes, label: .keyExpansion, seed: serverRandom.bytes + clientRandom.bytes, count: count)
+        let secret = bytes
+        unsafe CPU.Secret.mark(secret.span.bytes)
+        return prf(secret: secret, label: .keyExpansion, seed: serverRandom.bytes + clientRandom.bytes, count: count)
     }
 
     public func keyBlock(
@@ -92,6 +105,7 @@ extension IETF.RFC.`5246`.MasterSecret {
     ) -> IETF.RFC.`5246`.KeyBlock {
         var block = keyBlock(serverRandom: serverRandom, clientRandom: clientRandom, count: lengths.count, prf: prf)
         defer { CPU.Secret.wipe(&block) }
+        unsafe CPU.Secret.mark(block.span.bytes)
         return IETF.RFC.`5246`.KeyBlock(block, lengths: lengths)
     }
 }
