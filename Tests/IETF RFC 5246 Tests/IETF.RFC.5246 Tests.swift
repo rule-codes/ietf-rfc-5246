@@ -114,6 +114,29 @@ extension `IETF.RFC.5246 Tests` {
         }
 
         @Test
+        func `Key blocks are equal when every key is`() {
+            let lengths = IETF.RFC.`5246`.KeyBlock.Lengths(macKey: 32, key: 16, iv: 4)
+            let bytes = (0..<104).map { Byte(UInt8($0)) }
+            let block = IETF.RFC.`5246`.KeyBlock(bytes, lengths: lengths)
+            let same = IETF.RFC.`5246`.KeyBlock(bytes, lengths: lengths)
+            #expect(block.serverWriteMACKey == Array(bytes[32..<64]))
+            #expect(block == same)
+            #expect(block.hashValue == same.hashValue)
+            #expect(block != IETF.RFC.`5246`.KeyBlock(bytes.dropLast() + [Byte(0)], lengths: lengths))
+            #expect(block != IETF.RFC.`5246`.KeyBlock(bytes, lengths: .init(macKey: 20, key: 16, iv: 4)))
+        }
+
+        @Test
+        func `Session secrets are equal when their bytes are`() throws {
+            let bytes = (0..<48).map { Byte(UInt8($0)) }
+            let secret = try IETF.RFC.`5246`.MasterSecret(bytes: bytes)
+            let same = try IETF.RFC.`5246`.MasterSecret(bytes: bytes)
+            #expect(secret == same)
+            #expect(secret.hashValue == same.hashValue)
+            #expect(try secret != IETF.RFC.`5246`.MasterSecret(bytes: bytes.dropLast() + [Byte(0)]))
+        }
+
+        @Test
         func `A session secret must be 48 bytes`() {
             #expect(throws: IETF.RFC.`5246`.MasterSecret.Error.length(47)) {
                 try IETF.RFC.`5246`.MasterSecret(bytes: Array(repeating: Byte(0), count: 47))
