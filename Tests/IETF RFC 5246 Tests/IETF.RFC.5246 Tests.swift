@@ -1,5 +1,4 @@
 import Binary
-import IETF_RFC_2104
 import IETF_RFC_9846
 import Testing
 
@@ -16,14 +15,10 @@ extension `IETF.RFC.5246 Tests` {
         case sha512
 
         var prf: IETF.RFC.`5246`.PRF {
-            let hmac: IETF.RFC.`2104`.HMAC
             switch self {
-            case .sha256: hmac = IETF.RFC.`2104`.HMAC(.sha256)
-            case .sha384: hmac = IETF.RFC.`2104`.HMAC(.sha384)
-            case .sha512: hmac = IETF.RFC.`2104`.HMAC(.sha512)
-            }
-            return IETF.RFC.`5246`.PRF { key, message in
-                hmac.code(for: message.map(\.underlying), key: key.map(\.underlying)).map(Byte.init(bitPattern:))
+            case .sha256: IETF.RFC.`5246`.PRF(.sha256)
+            case .sha384: IETF.RFC.`5246`.PRF(.sha384)
+            case .sha512: IETF.RFC.`5246`.PRF(.sha512)
             }
         }
     }

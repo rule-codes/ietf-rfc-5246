@@ -17,7 +17,7 @@
         @Test
         func `PRF output and the one buffer each HMAC input is written into`() {
             let bytes: [Byte] = [Byte(bitPattern: 1)]
-            let prf = IETF.RFC.`5246`.PRF(hmac: { _, _ in bytes })
+            let prf = IETF.RFC.`5246`.PRF(.sha256)
             let label = IETF.RFC.`5246`.PRF.Label.masterSecret
             Self.record("IETF.RFC.`5246`.PRF.expand(secret:seed:count:)", expected: 2) {
                 Benchmark.consume(prf.expand(secret: bytes, seed: bytes, count: 1))
@@ -30,7 +30,7 @@
         @Test
         func `A session secret is the PRF output, its one message buffer and the storage that wipes it`() {
             let bytes: [Byte] = [Byte(bitPattern: 1)]
-            let prf = IETF.RFC.`5246`.PRF(hmac: { _, _ in bytes })
+            let prf = IETF.RFC.`5246`.PRF(.sha256)
             let label = IETF.RFC.`5246`.PRF.Label.masterSecret
             Self.record("IETF.RFC.`5246`.MasterSecret.init(preMasterSecret:label:seed:prf:)", expected: 3) {
                 Benchmark.consume(
@@ -42,7 +42,7 @@
         @Test
         func `Verify data is the PRF output and its one message buffer`() {
             let bytes: [Byte] = [Byte(bitPattern: 1)]
-            let prf = IETF.RFC.`5246`.PRF(hmac: { _, _ in bytes })
+            let prf = IETF.RFC.`5246`.PRF(.sha256)
             let secret = IETF.RFC.`5246`.MasterSecret(
                 preMasterSecret: bytes,
                 label: .masterSecret,
@@ -67,7 +67,7 @@
         @Test
         func `A Finished message keeps its body, the one allocation of building it`() {
             let bytes: [Byte] = [Byte(bitPattern: 1)]
-            let prf = IETF.RFC.`5246`.PRF(hmac: { _, _ in bytes })
+            let prf = IETF.RFC.`5246`.PRF(.sha256)
             let secret = IETF.RFC.`5246`.MasterSecret(
                 preMasterSecret: bytes,
                 label: .masterSecret,
