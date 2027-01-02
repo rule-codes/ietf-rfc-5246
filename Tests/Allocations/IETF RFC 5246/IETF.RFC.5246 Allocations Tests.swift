@@ -15,24 +15,24 @@
         }
 
         @Test
-        func `PRF output and the one buffer each HMAC input is written into`() {
+        func `PRF output and what each HMAC of its rounds keeps`() {
             let bytes: [Byte] = [Byte(bitPattern: 1)]
             let prf = IETF.RFC.`5246`.PRF(.sha256)
             let label = IETF.RFC.`5246`.PRF.Label.masterSecret
-            Self.record("IETF.RFC.`5246`.PRF.expand(secret:seed:count:)", expected: 2) {
+            Self.record("IETF.RFC.`5246`.PRF.expand(secret:seed:count:)", expected: 8) {
                 Benchmark.consume(prf.expand(secret: bytes, seed: bytes, count: 1))
             }
-            Self.record("IETF.RFC.`5246`.PRF.callAsFunction(secret:label:seed:count:)", expected: 2) {
+            Self.record("IETF.RFC.`5246`.PRF.callAsFunction(secret:label:seed:count:)", expected: 10) {
                 Benchmark.consume(prf.callAsFunction(secret: bytes, label: label, seed: bytes, count: 1))
             }
         }
 
         @Test
-        func `A session secret is the PRF output, its one message buffer and the storage that wipes it`() {
+        func `A session secret is the PRF rounds and the storage that wipes it`() {
             let bytes: [Byte] = [Byte(bitPattern: 1)]
             let prf = IETF.RFC.`5246`.PRF(.sha256)
             let label = IETF.RFC.`5246`.PRF.Label.masterSecret
-            Self.record("IETF.RFC.`5246`.MasterSecret.init(preMasterSecret:label:seed:prf:)", expected: 3) {
+            Self.record("IETF.RFC.`5246`.MasterSecret.init(preMasterSecret:label:seed:prf:)", expected: 16) {
                 Benchmark.consume(
                     IETF.RFC.`5246`.MasterSecret(preMasterSecret: bytes, label: label, seed: bytes, prf: prf)
                 )
@@ -40,7 +40,7 @@
         }
 
         @Test
-        func `Verify data is the PRF output and its one message buffer`() {
+        func `Verify data is the PRF rounds`() {
             let bytes: [Byte] = [Byte(bitPattern: 1)]
             let prf = IETF.RFC.`5246`.PRF(.sha256)
             let secret = IETF.RFC.`5246`.MasterSecret(
@@ -51,7 +51,7 @@
             )
             Self.record(
                 "IETF.RFC.`5246`.Handshake.Finished.init(sender:masterSecret:handshakeHash:prf:)",
-                expected: 2
+                expected: 10
             ) {
                 Benchmark.consume(
                     IETF.RFC.`5246`.Handshake.Finished(
